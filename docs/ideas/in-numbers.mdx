@@ -1,0 +1,85 @@
+---
+title: "In numbers"
+description: "How the server grew, where its lines are, what an iron ingot costs in code, and what the history is made of."
+sidebar_position: 10
+hide_table_of_contents: true
+---
+
+import {Band, Bars, Blocks, Facts, Growth, Months, Prices, Share, Tiles} from '@site/src/components/Numbers';
+import {blocks, codeFrom, commits, counted, grew, growth, growthMarks, growthNotes, inside, months, prices, running, server, sessionDates, sessions, stored, tests, tickets, tiles, work} from '@site/src/data/numbers';
+
+What works is on the [Status page](/status). This page only counts. The code is from {codeFrom}, and the rest was counted on {counted}.
+
+<Tiles items={tiles} />
+
+<Band id="grew">How it grew</Band>
+
+It took me almost three years, three prototypes and a few changes of technology to get the game to accept my login. By then the architecture and the [event sourcing](/ideas/everything-leaves-a-trace) were in place, all of it done [by hand](/history/by-hand).
+
+Then [AI joined in](/ideas/working-with-ai), and look at this:
+
+<Growth points={growth} marks={growthMarks} notes={growthNotes} />
+
+<Months data={months} />
+
+Nobody has ever made a commit in January or February.
+
+<Facts rows={grew} />
+
+<Band id="lines">Where the lines are</Band>
+
+One square is a thousand lines of C#. Scripts and the admin page's own web code are not here. The numbers here are rounded to hundreds, so a sum can be off by a hundred. Empty lines and comments are not counted anywhere on this page, unless it says so.
+
+<Blocks groups={blocks} />
+
+### Inside the server
+
+<Bars groups={server} unit="lines" />
+
+<Facts rows={inside} />
+
+<Band id="cost">What things cost</Band>
+
+In lines of code. A price is for the thing itself. Bags, events, the loading of content and the translating of messages were there already.
+
+<Prices rows={prices} />
+
+Most of the crafting lines that are not in the ingot only say that something isn't there yet.
+
+<Band id="tests">Tests</Band>
+
+<Facts rows={tests} />
+
+What each kind of test can and cannot tell is under [Shown to work](/ideas/shown-to-work).
+
+<Band id="running">The server, running</Band>
+
+<Facts rows={running} />
+
+### What the history is made of
+
+These are from {sessionDates}, from the runs of the game against my server.
+
+<Facts rows={sessions} />
+
+The stored events, by what they tell:
+
+<Bars rows={stored} unit="%" />
+
+Almost a third of the history is where somebody stood.
+
+The server is written in C# on .NET 10. How it does with twenty players is under [Performance](/ideas#performance).
+
+<Band id="work">The work</Band>
+
+877 tickets have been written since the end of July 2026.
+
+<Share parts={tickets} />
+
+<Facts rows={work} />
+
+What the commits say they are, by their first word:
+
+<Bars rows={commits} unit="commits" />
+
+About as many commits fix something as add something.

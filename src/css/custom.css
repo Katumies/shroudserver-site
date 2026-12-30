@@ -101,3 +101,7 @@ main a:not(.pagination-nav__link):not(.table-of-contents__link), .footer a { tex
 /* Worklog entries have no side menu, so they get the whole column like the other pages. */
 .blog-wrapper .container.margin-vert--lg { max-width: 1000px; }
 .blog-wrapper main.col--9 { --ifm-col-width: 100%; margin-left: 0; }
+
+/* Conversations on "Working with AI": space between one and the next. */
+.overheard blockquote { margin: 0.5rem 0 2rem; }
+.overheard > p { margin-bottom: 0.5rem; }
