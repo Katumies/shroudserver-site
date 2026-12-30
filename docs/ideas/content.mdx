@@ -1,0 +1,62 @@
+---
+title: "Content is not code"
+description: "Loot, rewards and recipes live apart from the program."
+sidebar_position: 6
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+What a chest holds and what a quest pays are not part of the program. They are content, and they are kept apart from it.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## Written for this project
+
+The game's own files are not in this project, and they never will be. They belong to their owners. What a wolf leaves behind on my server is written by hand. It should resemble the real game, but many of the numbers are my own, so it will not match exactly.
+
+## Two reviews and a bad mood
+
+The first plan was to write all this in data files. The AI had made the plan, and two careful reviews had approved it. I read it and said that I really disliked it, and that something was missing. I could not say what.
+
+What was missing was the person who has to type it all. The plan described how content is loaded, checked and replaced, and nothing about how it is written. Now it is written in the same language as the server.
+
+## Everything drops something
+
+There is one rule for all loot: no body, chest or plant should come up empty. If you can open it, there should be something to find. [Eight empty containers](/worklog/the-empty-chest) showed why.
+
+## Shopkeepers are not all the same
+
+At one point it looked practical to treat merchants in different versions of a place as one and the same. It would have fit the code. But a merchant should have a stock and prices of their own, so the place is a part of who they are.
+
+## Why keep them apart
+
+I can add a reward without touching the parts that already work. And content can be checked by itself: does every reward name a real item, is any amount zero, does anything lead nowhere?
+
+When the server starts, it reads all content once and prints what it found. If something is broken, I usually see it before a player does.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## Authored in C#, consumed as data
+
+Content is written in C# against a small vocabulary of its own: loot, merchants, recipes, rewards. The compiler catches typos and wrong types. The server reads the result as plain data at startup, and no game rule references a piece of content directly.
+
+## One roller
+
+Everything that rolls dice goes through the same roller: bodies, chests, plants, fishing. It supports nested tables, weights and ranges, and it guards against tables that contain themselves.
+
+## Checks
+
+- Each table must have at least one certain line, or ride along with one that does.
+- Item references must resolve.
+- An empty roll at runtime is logged as a warning. There is no fallback on purpose, since it would hide the fault.
+
+## Labelled
+
+Items the server creates are labelled with where they came from: which loot table, merchant or recipe. There is room for a version number too. So far it has been 1 every single time.
+
+</TabItem>
+</Tabs>

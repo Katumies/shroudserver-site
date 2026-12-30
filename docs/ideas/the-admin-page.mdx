@@ -1,0 +1,70 @@
+---
+title: "The admin page"
+description: "Six questions a server owner has, and a page that answers from the history."
+sidebar_position: 7
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+A history is only useful if somebody can read it. So over Christmas 2026 the server got an admin page.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## Six questions
+
+The first version showed what was in the database: records, streams, documents. It was correct, and it was no help at all. So it was built again around questions. I'm the only player here, so some of them don't have much of an answer:
+
+1. What is broken or unusual right now?
+2. Who looks suspicious, and what would be the innocent explanation?
+3. Where do players get stuck in a quest?
+4. Which places and enemies are popular, and which are ignored?
+5. What really drops, and how often?
+6. What happened to this one player, or this one item?
+
+Each should be answered in three clicks or fewer.
+
+## A story in sentences
+
+A character's page tells what happened in plain sentences, newest first. Behind each sentence are the records it came from. An item has a page too, with its whole life on it, and with what to tell the player who lost it.
+
+## What was missing
+
+Reading the history showed what I had forgotten to write in it. It said that the gold had changed, and not always why. There was no record of when somebody had logged in or out. New lines tell which request they belong to, and play sessions, deaths and opened chests are written down too. The old lines stay as they are.
+
+## It can only look
+
+The page can say that something looks odd, with the innocent explanation next to it. It doesn't accuse anybody and it can't change anything. No giving gold, no bans.
+
+With one player the answers are short, so for testing there is a made-up world with 2,000 characters and 30 days of play. All of them have the last name Madeup.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## Read models for a different reader
+
+The game's own read models answer "what does the player have now". An admin asks other questions: rates, funnels, comparisons with last week, the path of one item across many streams. The admin page queries the event store directly and builds its answers from there. It is a separate program, and the game server does not know that it exists.
+
+## Read only, more than once
+
+It has no code that writes, its database connections are opened read only, each query has a time limit of three seconds, and it can only be opened on the computer it runs on.
+
+## Honest numbers
+
+- A check that times out is shown as failed. It is never shown as "nothing found".
+- Rolls that gave nothing are not stored, so a drop rate can only be a share of the rolls that gave something. The page says so next to the number.
+- A number opens to the records behind it.
+- Limits stand beside the number they limit, and not at the top of the page where nobody reads them.
+
+## What it taught about the events
+
+Building a reader is the best review an event model can get. It showed changes of gold without a reason and items without a source. New events now carry a correlation id, and the page works out the reason from what else the same request did.
+
+Marten can add such an id by itself, but my dispatcher has one long-lived message bus with one id, so every request of every player would have got the same one. It is now set for each request.
+
+Play sessions and failed requests go through a queue in memory. They are for me, so they may be lost in a crash, and they must never delay an answer.
+
+</TabItem>
+</Tabs>

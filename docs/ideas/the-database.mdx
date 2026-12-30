@@ -1,0 +1,74 @@
+---
+title: "The database"
+description: "Many small histories, and views of the present built from them."
+sidebar_position: 3
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Everything that must not be forgotten lives in one PostgreSQL database. Most of it is history.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## One history for each thing
+
+Each account has a history of its own. So does each bag, each chest and each character's saved places. When a player opens a chest, the chest's story gets a new line, and only that one.
+
+That keeps things apart that have nothing to do with each other. Two players in different rooms do not write in each other's history. They may still stand in the same queue for a moment.
+
+## The present is only a summary
+
+Nobody wants to read a thousand lines to find out how much gold there is. So next to the history there is a summary of how things are now. It is updated at the same moment as the history, and in principle it can be made again from the history. I have not had to try.
+
+There are 13 kinds of summaries. The account is one, a bag is another, and the explored map is a third.
+
+## A clock where there should not be one
+
+For a while one of those summaries was wrong in a way that nobody could see. It noted when an account was created, but it used the current time and not the date in the history.
+
+Every day it gave the right answer. If I had ever made the summaries again from the history, every account would have got that day as its birthday. No error, only wrong dates. It was found in August 2026, before it happened.
+
+## Moving house
+
+In December 2026 the two libraries under all this got a new major version. I did not upgrade the database in place. A copy was made under a new name, and the new server opened the copy. If something had gone wrong, going back would have been one setting.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## Streams
+
+A stream is the unit of consistency, so its boundary follows what has to change together. Accounts, bags, saved places, quest logs, reward claims and a few more have a stream each. The stream's id is derived from the id of the thing itself, so two parts of the server that never talk to each other still find the same stream.
+
+## Projections
+
+There are 13, all inline: events and read models commit in one transaction. An asynchronous daemon would scale better and would let a player log in to stale data. With one server and one database that is an easy choice.
+
+A projection has to be a pure function of its events. One of mine called the system clock for a creation date:
+
+```diff
+  // simplified, invented names
+  // makes the summary of an account from its history
+  void Apply(AccountOpened e, AccountSummary account)
+  {
+-     account.Created = clock.Now;     // the time right now
++     account.Created = e.Timestamp;   // the time it happened
+  }
+```
+
+Live, the wrong line was right every time, because the summary is made at the moment the thing happens. On a rebuild it would have rewritten every date to the time of the rebuild. The obvious test folds events by hand and passes either way, so the real test goes through the database.
+
+## Types that nobody reads
+
+Five event types shared a base type, or so I thought. Four of them were only nested inside it and never inherited from it. Nothing failed, because nothing read that stream back yet. The first read would have returned a wrong object and no exception. A test now checks the rule by reflection, so it does not depend on anyone's memory.
+
+## The upgrade of December 2026
+
+Marten and Wolverine moved a major version together. That regenerated 222 handler files, and two of our own exception rules had to change. The schema upgrade ran on a copy under a new database name, so the old build could never touch the new schema, or the other way round.
+
+The rehearsal ran every test on a merged scratch copy first. One failed: a test that recognised a harmless collision by the exact words of an error message, and the words had changed.
+
+</TabItem>
+</Tabs>

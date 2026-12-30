@@ -1,0 +1,103 @@
+@import '@fontsource/atkinson-hyperlegible/latin.css';
+@import '@fontsource/atkinson-hyperlegible/latin-italic.css';
+
+/* Plain on purpose: one typeface, boxes with title bars, underlined links. */
+:root {
+  --ifm-font-family-base: 'Atkinson Hyperlegible', Verdana, sans-serif;
+  --ifm-heading-font-weight: 700;
+  --ifm-line-height-base: 1.6;
+  --ifm-h1-font-size: 1.75rem;
+  --ifm-h2-font-size: 1.3rem;
+  --ifm-h3-font-size: 1.1rem;
+  --ifm-global-radius: 0;
+  --ifm-navbar-shadow: none;
+  --ifm-navbar-height: 3rem;
+}
+
+/* Colours: stone and gold. */
+:root {
+  --ifm-color-primary: #7a5600;
+  --ifm-color-primary-dark: #704f00;
+  --ifm-color-primary-darker: #6b4c00;
+  --ifm-color-primary-darkest: #583e00;
+  --ifm-color-primary-light: #835c00;
+  --ifm-color-primary-lighter: #865f00;
+  --ifm-color-primary-lightest: #926700;
+  --ifm-background-color: #e8e8e6;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: #3a3c40;
+  --ifm-font-color-base: #222325;
+  --bar: #3a3c40;
+  --bar-text: #ffffff;
+  --muted: #606266;
+  --line: #c6c6c4;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #e3bf62;
+  --ifm-color-primary-dark: #dfb64c;
+  --ifm-color-primary-darker: #ddb241;
+  --ifm-color-primary-darkest: #c79923;
+  --ifm-color-primary-light: #e6c775;
+  --ifm-color-primary-lighter: #e8ca7e;
+  --ifm-color-primary-lightest: #edd599;
+  --ifm-background-color: #17181a;
+  --ifm-background-surface-color: #212326;
+  --ifm-navbar-background-color: #33363b;
+  --ifm-font-color-base: #dcddde;
+  --bar: #33363b;
+  --bar-text: #f4f4f2;
+  --muted: #9fa2a6;
+  --line: #3b3e43;
+}
+
+.navbar { --ifm-navbar-link-color: #fff; --ifm-navbar-link-hover-color: #fff; --ifm-navbar-item-padding-horizontal: 0.7rem; }
+.navbar__inner { max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
+.navbar { padding-left: 0; padding-right: 0; }
+.navbar__title { color: #fff; font-weight: 700; }
+.navbar .navbar__link:hover, .navbar .navbar__link--active { text-decoration: underline; text-underline-offset: 0.3em; }
+.navbar__toggle, .navbar .clean-btn { color: #fff; }
+.navbar-sidebar { --ifm-navbar-link-color: var(--ifm-font-color-base); --ifm-navbar-link-hover-color: var(--ifm-color-primary); }
+.navbar-sidebar .clean-btn, .navbar-sidebar .navbar__title { color: var(--ifm-font-color-base); }
+.navbar-sidebar__brand { box-shadow: none; border-bottom: 1px solid var(--line); }
+
+.footer { background: transparent; color: var(--muted); padding: 1rem 1rem 2rem; font-size: 0.9rem; }
+
+main a:not(.pagination-nav__link):not(.table-of-contents__link), .footer a { text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* Reading pages sit on one sheet. */
+.docs-doc-page main article, .blog-post-page main article, .blog-list-page main article {
+  background: var(--ifm-background-surface-color); border: 1px solid var(--line); padding: 1.5rem 1.75rem;
+}
+/* One column width everywhere, so nothing jumps between pages. */
+.docs-wrapper main > .container, .blog-wrapper > .container { max-width: 1000px; }
+.docs-wrapper main > .container { padding-top: 1.5rem !important; }
+.docs-doc-page main article { margin: 0; }
+.markdown > h2 { --ifm-h2-font-size: 1.3rem; }
+.markdown h1:first-child { --ifm-h1-font-size: 1.75rem; }
+.blog-wrapper article header h1, .blog-wrapper article header h2 { font-size: 1.6rem !important; line-height: 1.2; }
+.blog-list-page article { margin-bottom: 1.5rem !important; }
+.tabs { border-bottom: 1px solid var(--line); }
+.tabs__item { padding: 0.5rem 0.9rem; }
+.margin-top--md { margin-top: 1.25rem !important; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media (max-width: 996px) {
+  .docs-doc-page main article, .blog-post-page main article, .blog-list-page main article { padding: 1rem; }
+}
+
+/* Keep the ideas menu next to the text, inside the same column as everything else. */
+:root { --doc-sidebar-width: 235px; }
+.docs-wrapper [class*='docRoot'] { max-width: 1000px; margin: 0 auto; }
+.docs-wrapper main > .container { padding-left: 1rem; padding-right: 1rem; }
+.docs-wrapper main .row { margin: 0; }
+.docs-wrapper main .col { padding: 0; }
+.theme-doc-sidebar-container { border-right: 0 !important; }
+.theme-doc-sidebar-container .menu { padding: 1.5rem 0 1rem 1rem; }
+.markdown > table th, .tabs-container table th { text-align: left; }
+.docs-wrapper [class*='docRoot'] > main { flex: 1 1 0; min-width: 0; max-width: none !important; }
+
+/* Quotes, mostly for the commit museum. */
+.markdown blockquote { font-family: Consolas, 'Cascadia Mono', Menlo, monospace; font-size: 0.95rem; color: inherit; background: var(--ifm-background-color); border: 1px solid var(--line); border-left: 4px solid var(--bar); margin: 1.25rem 0 0.35rem; padding: 0.6rem 0.9rem; }
+
+/* Worklog entries have no side menu, so they get the whole column like the other pages. */
+.blog-wrapper .container.margin-vert--lg { max-width: 1000px; }
+.blog-wrapper main.col--9 { --ifm-col-width: 100%; margin-left: 0; }

@@ -1,0 +1,108 @@
+---
+title: "Everything leaves a trace"
+description: "The server stores what happened, and works out the rest."
+sidebar_position: 2
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The server does not only store how things are. It stores what happened.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## A bank statement, not a balance
+
+Most programs remember how things are now: this account has 40 gold. ShroudServer remembers how it got there: found 25 gold, found 20, spent 5. The 40 can always be counted again from the list.
+
+## What it gives
+
+When something looks wrong, I can read back how it got that way:
+
+- **Gold:** when it changed, and by how much.
+- **Items:** when a sword appeared, and which bags it has been in.
+- **Routes:** where a character walked. I can see how somebody got where they are, and if some part of the way was suspiciously quick.
+
+In an online game that matters. If somebody says that their sword is gone, or somebody is suddenly very rich, there is something better to look at than two different stories.
+
+It also makes [an admin page](/ideas/the-admin-page) possible, where one player's whole story can be read in order. Writing that page showed what the history was missing: it said that gold had changed, but not always why. Now a new line also tells which request caused it, if there was one.
+
+## An example
+
+This is made up, but it is how a character's evening reads on [the admin page](/ideas/the-admin-page):
+
+> 19:02 Entered the world.<br />
+> 19:05 Opened a crate and took 12 gold and a torch.<br />
+> 19:11 Bought a pickaxe. Gold went from 52 to 37.<br />
+> 19:24 Mined iron ore, three pieces.<br />
+> 19:31 Died.<br />
+> 19:32 Came back to life at the ankh.
+
+Each line stands on records that were written when it happened.
+
+## What it costs
+
+More work for each new feature. And care: an old line in the history can never be changed because I would like it to look different today.
+
+## What it cannot tell
+
+The history tells what the server saw, and no server sees everything. Lines from before late December 2026 do not always say what caused them, and some old items have no known beginning. Nobody can add that afterwards.
+
+## Many small histories
+
+There is not one big history. An account has its own, and so does every bag and chest. A chest in the world belongs to nobody, so its story cannot be a part of somebody's account.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## The idea in code
+
+Only what happened is stored. The balance is worked out from it:
+
+```csharp
+// simplified, invented names
+// what is stored:
+GoldFound(25)
+GoldFound(20)
+GoldSpent(5)
+
+// what is worked out from it:
+int gold = 0;
+foreach (var e in history)
+    gold += e switch
+    {
+        GoldFound f => f.Amount,
+        GoldSpent s => -s.Amount,
+        _           => 0
+    };
+// gold is 40
+```
+
+The 40 is never the original. It can always be counted again from the list. That is event sourcing.
+
+## With Marten
+
+State is stored as event streams in [Marten](https://martendb.io/), on PostgreSQL. The read models are inline projections, updated in the same transaction as the events, so a player who logs straight back in never sees stale data.
+
+## Stream boundaries
+
+Accounts, containers, saved places and reward claims are separate streams. The boundary follows ownership and contention: a loot pile has no owning account, and two players at the same chest should not contend on either player's stream.
+
+## What it costs
+
+- **Events are forever.** Changing one means living with both shapes.
+- **Projections must be pure.** One of mine [read the clock](/ideas/the-database).
+- **Write-only streams rot.** A stream that nobody reads back has a shape that nobody has checked.
+- **Ceremony.** Even a small feature has a command, an event, a projection and their tests.
+
+## What it gives
+
+- An audit trail with a correlation id on new events, so a state change can be tied to the request behind it. The obvious setting for that filled the column with an id that matched nothing else.
+- The balance can be checked against its own history. Summing the gold events in the development database gave the stored total.
+- Positions are sampled and not stored at every movement message. It is enough to draw a path and to flag impossible jumps, and it keeps the store small.
+- New items are labelled with the table, merchant or recipe they came from. That cannot be reconstructed later, so it is written down at the time.
+
+</TabItem>
+</Tabs>

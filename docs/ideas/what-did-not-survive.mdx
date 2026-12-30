@@ -1,0 +1,32 @@
+---
+title: "What did not survive"
+description: "Things that were tried and dropped, and why."
+sidebar_position: 9
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Most of what I have written for this project is no longer in it. That is fine.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+- **Three prototypes.** Each one answered a question. The third ended with the words ["this is not the way"](/history/the-last-restart).
+- **Two servers with a post office between them.** For a while, a separate program carried messages from one half of the server to the other. It worked, and it was one more thing that could break.
+- **Building parts of the program on the fly.** A library wrote some code while the server was running. It was handy until it [failed without the game noticing](/worklog/fifteen-changes-none-saved).
+- **Counting comments.** For a while the project refused changes that had too many comments in the code. People and machines both started writing to please the number. Now it is only a report.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+- **MediatR and Autofac**, 2023 to 2025. Fine libraries. Wolverine covers dispatch, middleware and the transaction around a handler, so there was less left to glue together.
+- **RabbitMQ with EasyNetQ**, 2024. It sat between thin network front ends and the server. A broker solves problems of scale and independent deployment, and I had neither.
+- **Entity Framework**, in the third prototype. Replaced by Marten together with event sourcing.
+- **Runtime code generation.** Handlers were compiled in the running process, the first time each was needed. One of them failed in the real server and never in the tests. The generated code is now committed.
+- **.NET Aspire.** Looked at and left out. There is one server and one database.
+- **A merge gate on the comment ratio.** A metric with a gate becomes a target. It is a report now.
+
+</TabItem>
+</Tabs>

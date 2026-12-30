@@ -1,0 +1,60 @@
+---
+title: "Shown to work"
+description: "Four kinds of tests, and what each of them cannot tell."
+sidebar_position: 8
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+How things are tested here, and why the [status page](/status) has more than one kind of "works".
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## Four ways to test
+
+1. **Small tests** check one rule at a time. They are fast, so they run all the time.
+2. **Bigger tests** start the whole server with a real database.
+3. **The [fake player](/worklog/a-player-made-of-code)** logs in to the server like a player would and plays small scenes.
+4. **The game itself**, on my own server, with a person looking at the result.
+
+Only the last one counts as "seen in the game".
+
+## "No errors" is not proof
+
+A quiet log can mean that everything worked. It can also mean that nothing happened. So before a test I write down what I should see if it works, and I look for that.
+
+## A test that cannot fail
+
+A test that always passes is worse than no test, because I trust it. New test tools have to show that they can fail, by being given something broken.
+
+## How many players?
+
+I have tried up to twenty fake players in one room. With twenty, the typical delay was under 50 milliseconds. That was on one computer, so it is not a promise about real networks. The numbers are in [the worklog](/worklog/twenty-in-one-room?told=jargon), on the jargon side.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## The rings
+
+| Ring | What it runs against | What it cannot tell |
+|---|---|---|
+| Unit, about 4,300 test methods | Handlers and rules in memory | Whether the parts are wired together |
+| Integration, about 390 | The real host and PostgreSQL 17 in a container | Whether we understood the game correctly |
+| Headless fake player | The running server, from the outside | The same, but it catches missing and malformed replies |
+| Real runs with the game | Everything | Only the cases that were played |
+
+Another 2,000 or so tests cover the tooling around the project.
+
+## Rules that earned their place
+
+- **Expectations are literals.** A test that takes its expected value from the code under test cannot fail.
+- **The fake player shares no message definitions with the server.** Two independent readings of the same thing can disagree, and that is the point.
+- **Red proofs.** A check is run against a deliberately broken server first. If it stays green, the check is wrong.
+- **No sleeping and hoping.** Tests wait for a condition with a time limit. A fixed wait is mostly for showing that nothing happens.
+- **Criteria before the run.** A real run is graded against what was written down beforehand. Absence of failure is not evidence.
+
+</TabItem>
+</Tabs>

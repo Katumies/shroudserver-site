@@ -1,0 +1,42 @@
+---
+title: "The rules do not know the network"
+description: "Two halves of the server that know as little as possible about each other."
+sidebar_position: 4
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+One half of the server decides what happens in the game. The other half carries messages. They meet in one narrow place.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+The part with the rules gets orders such as "this player wants to open this chest" and answers with what happened. It doesn't know what a network is. The other part knows the network and no rules at all.
+
+I design integrations for a living, so the split was there in August 2023, long before there was anything worth splitting. For two years it was mostly a way to have more folders.
+
+Since then the network side has been replaced twice. First [Photon](/history/the-photon-years) had to go, and then [my own library](/history/my-own-enet). The second time, the rules needed only small changes. Without the split I would have started over once more.
+
+Testing is easier too. I can give the rules an order directly and look at the answer, without a game or a network.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## Ports and adapters
+
+The core is a set of commands and handlers, dispatched by [Wolverine](https://wolverinefx.net/). It has no idea that sockets exist. An adapter translates incoming messages to commands and results to replies, and the transport underneath is behind a small interface of its own.
+
+The dependency rule is one-way: transports never reference the application layer, and nothing in the core references the adapter. The compiler enforces it through project references, so it does not depend on anyone's discipline.
+
+## Handlers as functions
+
+Where possible a handler is a pure decision: loaded state in, events and a reply out. Wolverine and Marten do the loading and the saving around it. The usual aggregate handler pattern did not fit everywhere, because almost every request here needs a reply that depends on the outcome.
+
+## Did the split pay off?
+
+Yes. When the game changed its network library in August 2026, the transport was replaced, and the commands, handlers and projections stayed, apart from small adjustments.
+
+</TabItem>
+</Tabs>

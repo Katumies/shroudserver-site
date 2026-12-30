@@ -1,0 +1,12 @@
+# The same parts as in src/data/status.ts. An entry gets its tags from "changes", never by hand.
+getting-in: {label: Getting in, description: 'Logging in, characters and entering the world'}
+character: {label: Your character, description: 'Skills, gear, looks and food'}
+travel: {label: Travel, description: 'Scenes, recall and binding'}
+items: {label: Items and money, description: 'Bags, loot, gold and merchants'}
+fighting: {label: Fighting, description: 'Kills, deaths and ankhs'}
+quests: {label: Quests and people, description: 'Conversations, rewards and companions'}
+crafting: {label: Gathering and crafting, description: 'Nodes, fish and recipes'}
+together: {label: Playing together, description: 'Friends, and other players in the same scene'}
+housing: {label: 'Houses, towns and pets', description: Nothing yet}
+new: {label: Ships and other new things, description: Nothing yet}
+behind: {label: Behind the scenes, description: 'Tests, AI and this site. Nothing you would see in the game'}

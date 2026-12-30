@@ -1,0 +1,80 @@
+---
+title: "How it is built"
+description: "What runs under the hood of ShroudServer, and why it was built this way."
+sidebar_label: Overview
+sidebar_position: 1
+hide_table_of_contents: true
+---
+
+import FeatureList from '@site/src/components/FeatureList';
+import {engine, tools} from '@site/src/data/status';
+
+The part I am proudest of is one that no player will ever see. The server does not only save how things are. It saves what happened, and works out the rest from that. That is called event sourcing, and since June 2025 everything else has been built on top of it.
+
+## From a click to the database
+
+1. **The game asks for something.** A player wants to pick up a sword.
+2. **The adapter translates it** into an order that has nothing to do with networks.
+3. **[Wolverine](https://wolverinefx.net/) finds the handler**, the one piece of code that deals with that order.
+4. **The handler decides.** It gets what it needs to know, and returns what should happen, or a no.
+5. **[Marten](https://martendb.io/) saves it** in [PostgreSQL](https://www.postgresql.org/). The event is added to the history, and the current state is updated in the same step.
+6. **The game gets its answer.**
+
+Step 5 is why I chose these two libraries. The history and the current state are saved together or not at all, so one is never saved without the other. And Wolverine and Marten are made to work together, so I did not have to write the glue. I had written enough glue in [the years before](/history/the-photon-years).
+
+## Slow to build, and worth it
+
+It has a price. Even a small feature needs an order, an event, a rule for how that event changes things, and tests for them all. It is slow, and a lot of it is boilerplate. I pay it gladly, because of the questions I can answer afterwards:
+
+- **Where did the money come from?** Every change of gold is its own line. In December the lines of all test accounts were added up, and the total matched to the last coin.
+- **Where did this sword come from?** I can follow one item from the moment it appeared, through every bag it has been in.
+- **How did a character get there?** The server saves a position every now and then. From those I can draw the route on a map, and a jump that nobody could walk stands out.
+
+### Cheating leaves a trace too
+
+I did not have to build a separate system for collecting evidence against cheaters. It comes with the design. An item that exists twice, gold that does not add up or a character who moves faster than anyone can run can all be looked for in the same history, and the admin page already has checks for the first signs.
+
+The history itself stops nobody. It shows afterwards what happened, and a person has to decide what it means. Refusing a bad request on the spot is [a job of its own](/ideas/saying-no).
+
+[Everything leaves a trace](/ideas/everything-leaves-a-trace) tells more, including what the history cannot tell.
+
+## What works under the hood
+
+A filled circle means seen working in the game. A ring with a dot means tested, but not yet seen in the game.
+
+<FeatureList rows={engine} />
+
+## Performance
+
+Measured on 25 December 2026 with [fake players](/worklog/twenty-in-one-room), who all moved around in the same room.
+
+With twenty players in one room, half of the updates arrive in under 50 ms and 95 of 100 in 84 ms. All on one computer, measured once, with no real network in between. [The full table](/worklog/twenty-in-one-room?told=jargon) is in the worklog, on the jargon side.
+
+## The tools around it
+
+<FeatureList rows={tools} />
+
+## In numbers
+
+| What | In December 2026 |
+|---|---|
+| Kinds of events the server can store | more than 50 |
+| Views of the current state, built from events | 13 |
+| Automated test methods | about 6,700 |
+| Commits since August 2023, without merges | about 1,800 |
+| Written in | C# on .NET 10 |
+
+## The ideas behind it
+
+Most of the ideas are told twice: once in plain English, and once in jargon for those who write software themselves. Pick a tab, and the site remembers your choice. The server's code is private, so these pages are about the thinking and not about the code.
+
+- [Everything leaves a trace](/ideas/everything-leaves-a-trace): the server remembers what happened, not only how things are.
+- [The database](/ideas/the-database): many small histories, and views of the present built from them.
+- [The rules do not know the network](/ideas/rules-and-network): two halves that know as little as possible about each other.
+- [Saying no](/ideas/saying-no): double clicks, two players and one item, and why a refusal needs care.
+- [Content is not code](/ideas/content): loot, rewards and recipes live apart from the program.
+- [The admin page](/ideas/the-admin-page): six questions, answered from the history.
+- [Shown to work](/ideas/shown-to-work): four kinds of tests, and what each of them cannot tell.
+- [What did not survive](/ideas/what-did-not-survive): things that were tried and dropped.
+- [Working with AI](/ideas/working-with-ai): what the tools do, and what they do not.
+- [Where it is going](/ideas/where-it-is-going): the order I would like things to happen in.

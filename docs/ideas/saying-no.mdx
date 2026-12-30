@@ -1,0 +1,58 @@
+---
+title: "Saying no"
+description: "Double clicks, two players and one item, and why a refusal needs care."
+sidebar_position: 5
+hide_table_of_contents: true
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+What happens when the server has to refuse something, and why that took more work than saying yes.
+
+<Tabs groupId="told" queryString>
+<TabItem value="english" label="In English" default>
+
+## Every question should get an answer
+
+If the game is waiting for an answer, it should get one, even when the answer is no. Silence is not an answer.
+
+## A refused move
+
+If a player tries to move some items and the move is refused, all of them must stay where they were. I once found that a refused move could lose items. A test showed it before any player did. Now everything is checked first and changed only after that.
+
+## Double clicks
+
+If a quest pays 100 gold, asking twice must not pay 200. The server writes down that a reward has been claimed, together with the reward itself.
+
+## The same bag at the same time
+
+When two things happen to the same bag at the same moment, they have to wait for their turn. Otherwise one of them can overwrite the other without anyone noticing.
+
+## When saving fails
+
+If the server could not save something, it does not say that it did. That is worse than a no, because the player finds out the next day.
+
+</TabItem>
+<TabItem value="jargon" label="In jargon">
+
+## A refusal is a normal return
+
+That is the trap. An exception rolls the transaction back, but a refusal is an ordinary result, and whatever was appended before it gets committed. The rule is to validate the whole request first and append only after that. No early return may come after a write.
+
+## Concurrency
+
+- **Ordered writes:** changes that could collide are put in a queue and handled one at a time. Where a queue is not enough, the stream is locked as well.
+- **Claims:** a reward claim is checked and recorded in one step with an optimistic version check. Of two racing claims, one loses.
+- **Idempotency:** claims are keyed by what is claimed and not by the request, so a repeat finds the first one.
+
+## Unknown outcomes
+
+"Refused" and "I don't know" are different answers. The second is for when something broke on our side, such as a save that failed.
+
+## Silence is a bug
+
+Some messages are only news, and nobody waits for a reply. All others must get one, even if it is empty. A test keeps the list of the exceptions, so a new one has to be put there on purpose.
+
+</TabItem>
+</Tabs>
